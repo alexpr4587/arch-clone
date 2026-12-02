@@ -1,0 +1,53 @@
+# === SECRETOS (nunca subir) ===
+secrets-backup*
+*.gpg
+*.key
+*.pem
+*.p12
+*.pfx
+*.kdbx
+id_*
+!*.pub
+.netrc
+.git-credentials
+auth.json
+cookies
+cookies.sqlite
+cookies-journal
+logins.json
+key4.db
+cert9.db
+trustdb.gpg
+*token*
+*secret*
+*credential*
+
+# === CACHÉS / BASURA ===
+*cache*
+.cache/
+node_modules/
+*.log
+*.tmp
+*~
+*.swp
+
+# === HISTORIAL ===
+.bash_history
+.zsh_history
+*_history
+.zsh_sessions/
+
+# === PESADOS / DATOS PERSONALES ===
+*.iso
+*.img
+*.vmdk
+*.qcow2
+*.ova
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# === OS ===
+.DS_Store
+Thumbs.db

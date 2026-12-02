@@ -1,0 +1,184 @@
+// Catppuccin Mocha — floating pill bar
+// Total bar height: 30px (windows + ::selection). See eww.yuck ::pill-height.
+$mauve: #cba6f7;
+$red: #f38ba8;
+$green: #a6e3a1;
+$text: #cdd6f4;
+$surface1: #45475a;
+$base: #1e1e2e;
+
+// ---------------------------------------------------------------------------
+// Global reset.
+// `background-color: transparent` here is deliberate and load-bearing: it
+// guarantees that EVERY widget (box, label, button, literal) is transparent by
+// default, so nothing can fall back to the GTK theme's default background and
+// paint a light rectangle. Individual widgets opt back in explicitly below.
+// ---------------------------------------------------------------------------
+* {
+  font-family: "JetBrainsMono Nerd Font", monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  outline: none;
+}
+
+// Kill the focus ring GTK draws on click/focus.
+*:focus,
+*:focus-visible,
+*:active {
+  outline: none;
+  box-shadow: none;
+}
+
+// ---------------------------------------------------------------------------
+// Pill shell
+// ---------------------------------------------------------------------------
+.pill {
+  background-color: rgba($base, 0.88);
+  border-radius: 13px;
+  padding: 3px 12px;
+  box-shadow: 0 3px 8px -5px rgba(0, 0, 0, 0.25);
+}
+
+.workspaces-pill {
+  padding: 2px 5px;
+}
+
+.title-pill {
+  padding: 3px 14px;
+}
+
+.clock-pill {
+  padding: 3px 14px;
+}
+
+.sysinfo-pill {
+  padding: 3px 11px;
+}
+
+// ---------------------------------------------------------------------------
+// Workspace buttons — strip ALL GTK button chrome.
+// `.ws` and `.stat-btn` are both `button` widgets, so both need the full set
+// of resets; without `background-image: none` + `background-color:
+// transparent` GTK renders its own button background (the white blocks).
+// ---------------------------------------------------------------------------
+.ws,
+.stat-btn {
+  background-color: transparent;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+  border-radius: 9px;
+  min-height: 0;
+  min-width: 0;
+  outline: none;
+}
+
+.ws {
+  padding: 3px 8px;
+  color: rgba(255, 255, 255, 0.5);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.ws-label {
+  background-color: transparent;
+  color: inherit;
+}
+
+.ws:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.ws.visible {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.ws.active {
+  background-color: $mauve;
+  background-image: none;
+  color: $base;
+  font-weight: 700;
+}
+
+.ws.urgent {
+  color: $red;
+}
+
+// Transparent wrapper around the network / bluetooth literals. Any padding it
+// adds must be padding-only, never a background.
+.stat-btn {
+  padding: 0 0;
+  border-radius: 4px;
+}
+
+.stat-btn:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+// ---------------------------------------------------------------------------
+// Text
+// ---------------------------------------------------------------------------
+.title-text {
+  background-color: transparent;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.clock-text {
+  background-color: transparent;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+// ---------------------------------------------------------------------------
+// Tray stats (emitted as `literal` yuck by the scripts)
+// ---------------------------------------------------------------------------
+.stat {
+  background-color: transparent;
+  padding: 0 0;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.stat label.icon {
+  background-color: transparent;
+  font-size: 12px;
+}
+
+.stat label.value {
+  background-color: transparent;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.stat.on label.icon {
+  color: $mauve;
+}
+
+.stat.dim label.icon,
+.stat.dim label.value {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.stat.charging label.icon,
+.stat.charging label.value {
+  color: $mauve;
+}
+
+.stat.low label.icon,
+.stat.low label.value {
+  color: $red;
+}
+
+// thin separators between stats inside the tray pill
+.sysinfo-pill label.sep {
+  background-color: transparent;
+  color: rgba($surface1, 0.9);
+  padding: 0 8px;
+  font-size: 12px;
+}

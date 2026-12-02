@@ -1,0 +1,118 @@
+;; ============================================================================
+;; eww bar — Catppuccin Mocha / Mauve — ONE full-width window, four pills
+;; Screen: 1920x1080 (eDP-1)
+;;
+;; WHY A SINGLE WINDOW INSTEAD OF FOUR?
+;;   Reserving space means i3 has to MANAGE the window (`:wm-ignore false`),
+;;   and i3 puts every managed dock client into its `topdock` dockarea — where
+;;   it stacks them VERTICALLY and forces the full output width, discarding the
+;;   `:geometry :x` / `:width` we set. Four separate windows therefore rendered
+;;   as a column of four 1920px bars, not four pills (verified with
+;;   `i3-msg -t get_tree`).
+;;   One full-width window gives us a single, correct top strut AND keeps the
+;;   four independent pills laid out horizontally inside it.
+;;
+;; STRUT ATTRIBUTES (all three are required together):
+;;   :wm-ignore false -> i3 manages the window, so it can honour the strut.
+;;                      With `:wm-ignore true` the window stays outside the i3
+;;                      tree and i3 cannot reserve anything for it.
+;;   :reserve (struts :side "top" :distance "38px") -> publishes
+;;                      _NET_WM_STRUT_PARTIAL, which is what i3 reads to shrink
+;;                      the usable workspace area.
+;;   :exclusive true   -> dock/exclusive layer, honoured on every workspace and
+;;                      while fullscreen.
+;;
+;; GEOMETRY: 34px window at y=0, reserving 38px. The pill inside is 28px tall
+;; and vertically centred, so there is room for its box-shadow without clipping.
+;; ============================================================================
+
+(defvar bar-strut  "38px")
+(defvar bar-height "34px")
+
+;; --- Per-workspace class (event-driven: i3-msg subscribe) ---
+(deflisten ws1  :initial "ws idle" "~/.config/eww/scripts/ws.sh 1")
+(deflisten ws2  :initial "ws idle" "~/.config/eww/scripts/ws.sh 2")
+(deflisten ws3  :initial "ws idle" "~/.config/eww/scripts/ws.sh 3")
+(deflisten ws4  :initial "ws idle" "~/.config/eww/scripts/ws.sh 4")
+(deflisten ws5  :initial "ws idle" "~/.config/eww/scripts/ws.sh 5")
+(deflisten ws6  :initial "ws idle" "~/.config/eww/scripts/ws.sh 6")
+(deflisten ws7  :initial "ws idle" "~/.config/eww/scripts/ws.sh 7")
+(deflisten ws8  :initial "ws idle" "~/.config/eww/scripts/ws.sh 8")
+(deflisten ws9  :initial "ws idle" "~/.config/eww/scripts/ws.sh 9")
+(deflisten ws10 :initial "ws idle" "~/.config/eww/scripts/ws.sh 10")
+
+;; --- Tray stats (event-driven where possible) ---
+(deflisten title_text   :initial "" "~/.config/eww/scripts/title.sh")
+(deflisten battery_html :initial "" "~/.config/eww/scripts/battery.sh")
+(deflisten volume_html  :initial "" "~/.config/eww/scripts/volume.sh")
+(deflisten mic_html     :initial "" "~/.config/eww/scripts/mic.sh")
+(deflisten bt_html     :initial "" "~/.config/eww/scripts/bluetooth.sh")
+
+;; --- Polled ---
+(defpoll clock        :interval "1s"  "date '+%b %d · %H:%M'")
+(defpoll network_html :interval "15s" "~/.config/eww/scripts/network.sh")
+;; Hover text for the battery chip. Kept separate from `battery_html` because
+;; that one is event-driven (it only refires on a state/percentage change) while
+;; the remaining time shrinks continuously.
+(defpoll battery_tip  :interval "60s" "~/.config/eww/scripts/battery-time.sh")
+
+;; ============================================================================
+;; Window
+;; ============================================================================
+(defwindow bar
+  :monitor 0
+  :geometry (geometry :x "0px" :y "0px" :width "1920px" :height "34px" :anchor "top left")
+  :stacking "fg"
+  :wm-ignore false
+  :exclusive true
+  :reserve (struts :side "top" :distance "38px")
+  ;; 1) workspaces (left)   2) title + clock (centre)   3) tray (right)
+  ;; `:space-evenly true` splits the width into three shares; each child then
+  ;; aligns itself inside its share via :halign -> left / centre / right.
+  (box :class "bar" :valign "center" :space-evenly true :spacing 0
+    (box :class "pill workspaces-pill" :halign "start"  :valign "center"
+      :space-evenly false :spacing 2
+      (button :class ws1  :onclick "i3-msg workspace number 1"  (label :class "ws-label" :text "term"))
+      (button :class ws2  :onclick "i3-msg workspace number 2"  (label :class "ws-label" :text "web"))
+      (button :class ws3  :onclick "i3-msg workspace number 3"  (label :class "ws-label" :text "code"))
+      (button :class ws4  :onclick "i3-msg workspace number 4"  (label :class "ws-label" :text "study"))
+      (button :class ws5  :onclick "i3-msg workspace number 5"  (label :class "ws-label" :text "soc"))
+      (button :class ws6  :onclick "i3-msg workspace number 6"  (label :class "ws-label" :text "music"))
+      (button :class ws7  :onclick "i3-msg workspace number 7"  (label :class "ws-label" :text "edit"))
+      (button :class ws8  :onclick "i3-msg workspace number 8"  (label :class "ws-label" :text "vm"))
+      (button :class ws9  :onclick "i3-msg workspace number 9"  (label :class "ws-label" :text "files"))
+      (button :class ws10 :onclick "i3-msg workspace number 10" (label :class "ws-label" :text "chat")))
+
+    (box :halign "center" :valign "center" :space-evenly false :spacing 10
+      (box :class "pill title-pill" :halign "center" :valign "center"
+        :space-evenly false :spacing 0
+        (label :class "title-text" :text title_text :limit-width 320))
+      (box :class "pill clock-pill" :halign "center" :valign "center"
+        :space-evenly false :spacing 0
+        (label :class "clock-text" :text clock)))
+
+    (box :class "pill sysinfo-pill" :halign "end" :valign "center"
+      :space-evenly false :spacing 0
+      ;; Hover target for the remaining-time tooltip. It wraps the whole chip
+      ;; (icon + percentage), so the tooltip fires anywhere over the battery
+      ;; reading. `tooltip` is a shared prop on every eww widget, so the extra
+      ;; box is enough -- no button and no GTK focus/hover chrome needed.
+      (box :class "batt" :tooltip battery_tip
+        (literal :content battery_html))
+      (label :class "sep" :text "│")
+      ;; `literal` has no :onclick, so the two stats that used to be backed by
+      ;; nm-applet / blueman-applet are wrapped in real buttons. Left click
+      ;; opens the full manager on demand instead of keeping an applet resident.
+      ;; NOTE: `.stat-btn` MUST be fully transparent in eww.scss or the GTK
+      ;; default button background shows up as a light rectangle.
+      (button :class "stat-btn"
+        :onclick "nm-connection-editor"
+        (literal :content network_html))
+      (label :class "sep" :text "│")
+      (button :class "stat-btn"
+        :onclick "blueman-manager"
+        (literal :content bt_html))
+      (label :class "sep" :text "│")
+      (literal :content volume_html)
+      (label :class "sep" :text "│")
+      (literal :content mic_html))))

@@ -1,0 +1,19 @@
+/* Catppuccin Mocha Mauve - Thunar customization */
+.thunar-window {
+  background-color: #1e1e2e;
+}
+.thunar-window .paned {
+  background-color: #1e1e2e;
+}
+.thunar-window .view {
+  background-color: #1e1e2e;
+  color: #cdd6f4;
+}
+.thunar-window .view:selected {
+  background-color: #cba6f7;
+  color: #1e1e2e;
+}
+.thunar-window .sidebar {
+  background-color: #313244;
+  color: #cdd6f4;
+}

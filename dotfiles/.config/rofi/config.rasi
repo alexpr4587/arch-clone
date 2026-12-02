@@ -1,0 +1,79 @@
+configuration {
+    modi: "drun,run";
+    show-icons: true;
+    display-drun: " ";
+    display-run: " ";
+    sidebar-mode: true;
+    lines: 10;
+    columns: 1;
+    bw: 0;
+    eh: 1;
+    width: 900;
+    padding: 10;
+    xoffset: 10;
+    yoffset: 40;
+    location: 0;
+    fixed-num-lines: true;
+    cursor: 0;
+    hide-scrollbar: true;
+    separate-outputs: true;
+    drun-display-format: "{name}";
+    show-match: true;
+    matching: "normal";
+}
+
+window {
+    background-color: #1e1e2e;
+    border: 0;
+    border-radius: 12;
+    padding: 12;
+}
+
+element {
+    background-color: #1e1e2e;
+    text-color: #cdd6f4;
+    padding: 6px 10px;
+    border-radius: 6;
+    margin: 1px 0;
+}
+
+element selected {
+    background-color: #cba6f7;
+    text-color: #1e1e2e;
+}
+
+element-text {
+    background-color: #1e1e2e;
+    text-color: #cdd6f4;
+}
+
+element-icon {
+    background-color: #1e1e2e;
+    text-color: #cdd6f4;
+    size: 24px;
+}
+
+inputbar {
+    background-color: #313244;
+    border-radius: 8;
+    padding: 10px 14px;
+    margin: 0 0 10px 0;
+}
+
+prompt {
+    background-color: #313244;
+    text-color: #cba6f7;
+}
+
+entry {
+    background-color: #313244;
+    text-color: #cdd6f4;
+    placeholder: "Search...";
+    placeholder-color: #cdd6f4;
+}
+
+listview {
+    background-color: #1e1e2e;
+    border-radius: 8;
+    padding: 6px;
+}

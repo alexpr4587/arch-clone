@@ -1,0 +1,85 @@
+bar:
+  height: 30
+  location: top
+  spacing: 8
+  margin: 4
+  monitor: eDP-1
+  background: 00000000
+  foreground: cdd6f4ff
+  font: "JetBrainsMono Nerd Font:size=10"
+
+  left:
+    - i3:
+        content:
+          "":
+            string:
+              text: "{name}"
+              deco:
+                background:
+                  color: 313244ff
+                  radius: 6
+              foreground: cdd6f4ff
+          focused:
+            string:
+              text: "{name}"
+              deco:
+                background:
+                  color: cba6f7ff
+                  radius: 6
+              foreground: 1e1e2eff
+          urgent:
+            string:
+              text: "{name}"
+              deco:
+                background:
+                  color: f38ba8ff
+                  radius: 6
+              foreground: 1e1e2eff
+
+  center:
+    - xwindow:
+        content:
+          "":
+            string:
+              text: "{title}"
+              deco:
+                background:
+                  color: 313244ff
+                  radius: 6
+              foreground: cdd6f4ff
+
+  right:
+    - battery:
+        name: BAT0
+        poll-interval: 30000
+        content:
+          string:
+            text: "{capacity}%"
+            deco:
+              background:
+                color: 313244ff
+                radius: 6
+            foreground: cdd6f4ff
+
+    - alsa:
+        card: hw:0
+        mixer: Master
+        content:
+          string:
+            text: "{volume}%"
+            deco:
+              background:
+                color: 313244ff
+                radius: 6
+            foreground: cdd6f4ff
+
+    - clock:
+        date-format: "%b %d %H:%M"
+        content:
+          string:
+            text: "{date}"
+            deco:
+              background:
+                color: 313244ff
+                radius: 6
+            foreground: cdd6f4ff

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+<action>
+	<icon>system-file-manager</icon>
+	<name>Open Terminal Here</name>
+	<submenu></submenu>
+	<unique-id>1790377114573355-1</unique-id>
+	<command>kitty --working-directory=%f</command>
+	<description></description>
+	<range></range>
+	<patterns>*</patterns>
+</action>
+</actions>
