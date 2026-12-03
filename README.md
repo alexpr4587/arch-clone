@@ -1,8 +1,8 @@
 # Arch Linux — Dotfiles & Clone Completo
 
 Configuración completa de un **Arch Linux** con rice **Catppuccin Mocha (Mauve)**,
-barra **eww**, gestor de ventanas **i3**, y un instalador que clona todo el
-sistema a una desktop nueva desde el ISO live (UEFI).
+barra **eww**, gestor de ventanas **i3**, y un flujo de clonado en **2 etapas**
+(`archinstall` + `post-install.sh`) para una desktop nueva (UEFI).
 
 > Este repo **no contiene secretos**. `~/.ssh`, `~/.gnupg`, perfiles de navegador
 > y credenciales se respaldan cifrados **fuera** del repo (ver
@@ -19,7 +19,7 @@ sistema a una desktop nueva desde el ISO live (UEFI).
 - [Atajos de teclado (i3)](#atajos-de-teclado-i3)
 - [Paquetes](#paquetes)
 - [Configs del sistema (`etc-custom`)](#configs-del-sistema-etc-custom)
-- [Instalación en una desktop nueva](#instalación-en-una-desktop-nueva)
+- [Instalación en 2 etapas](#instalación-en-2-etapas)
 - [Secretos (fuera del repo)](#secretos-fuera-del-repo)
 - [Git / push](#git--push)
 - [Qué se excluyó y por qué](#qué-se-excluyó-y-por-qué)
@@ -43,16 +43,19 @@ Detalle de la barra **eww** (workspaces · título · reloj · sysinfo):
 ## ¿Qué hace este repo?
 
 1. **Lista los paquetes** instalados (`pkglist-official.txt` y `pkglist-aur.txt`)
-   filtrando lo específico de laptop (tlp, intel-undervolt, powertop, etc.).
+   filtrando lo específico de laptop (tlp, intel-undervolt, powertop, etc.) y lo
+   que `archinstall` ya instala (base, kernel, grub, networkmanager, sudo…).
 2. **Guarda los dotfiles** de usuario (`dotfiles/`) sin cachés, historiales ni
    secretos.
 3. **Guarda configs del sistema** relevantes (`etc-custom/`) sin shadow/passwd/
    fstab/crypttab/conexiones de red.
-4. Trae un **`install.sh`** interactivo y seguro que, desde el ISO live de Arch:
-   particiona (UEFI GPT), instala base + paquetes, configura zona horaria,
-   locale, hostname, GRUB, NetworkManager, crea el usuario con `sudo`, instala
-   `yay` + AUR, copia dotfiles/etc-custom con los permisos correctos y —al final—
-   ofrece restaurar los secretos cifrados.
+4. Trae un **`post-install.sh`** idempotente que, ya booteado el sistema nuevo
+   (instalado con `archinstall`) y como usuario normal, instala paquetes,
+   copia dotfiles/etc-custom, habilita servicios, instala `yay` + AUR y —al
+   final— ofrece restaurar los secretos cifrados.
+
+> El particionado, bootloader, kernel, red y usuario los hace **`archinstall`**.
+> `post-install.sh` **no** toca discos ni bootloader: por eso es robusto.
 
 ---
 
@@ -61,9 +64,10 @@ Detalle de la barra **eww** (workspaces · título · reloj · sysinfo):
 ```
 arch-clone/
 ├── README.md
-├── install.sh                 # instalador interactivo (ISO live)
-├── pkglist-official.txt       # 96 paquetes de repos oficiales
-├── pkglist-aur.txt            # 10 paquetes de AUR
+├── INSTALL_GUIDE.md           # guía paso a paso (ISO → archinstall → post-install)
+├── post-install.sh            # clonado del entorno (usuario normal, idempotente)
+├── pkglist-official.txt       # 90 paquetes de repos oficiales
+├── pkglist-aur.txt            # 5 paquetes de AUR (yay + rice)
 ├── screenshots/
 │   ├── desktop.png
 │   └── bar.png
@@ -140,16 +144,18 @@ histórico), `betterlockscreen` (bloqueo), `maim` (screenshots), `thunar`.
 
 ## Paquetes
 
-- **`pkglist-official.txt`** — 96 paquetes de los repos oficiales
-  (`base`, `base-devel`, `linux`, `linux-firmware`, i3, kitty, alacritty, rofi,
-  picom, dunst, firefox, qutebrowser, thunar, syncthing, tailscale, etc.).
-- **`pkglist-aur.txt`** — 10 paquetes de AUR:
-  `catppuccin-cursors-mocha`, `catppuccin-gtk-theme-mocha`, `eww`, `yambar`,
-  `yay`, `paru` (+ variantes `-debug`).
+- **`pkglist-official.txt`** — 90 paquetes de los repos oficiales (i3, kitty,
+  alacritty, rofi, picom, dunst, firefox, qutebrowser, thunar, syncthing,
+  tailscale, pipewire, etc.). **No** incluye lo que `archinstall` ya instala
+  (`base`, `base-devel`, `linux`, `linux-firmware`, `grub`, `efibootmgr`,
+  `networkmanager`, `sudo`).
+- **`pkglist-aur.txt`** — 5 paquetes de AUR: `yay` (único helper),
+  `catppuccin-cursors-mocha`, `catppuccin-gtk-theme-mocha`, `eww`, `yambar`.
 
 **Filtrados** (específicos de laptop / batería / undervolt, no se instalan en la
-desktop): `tlp`, `tlp-rdw`, `intel-undervolt`, `powertop`, `acpi_call`
-(no existían `auto-cpufreq` ni `xf86-video-intel`).
+desktop): `tlp`, `tlp-rdw`, `intel-undervolt`, `powertop`, `acpi_call`,
+`thermald`, `xf86-video-intel` (no existían `auto-cpufreq`). También se quitaron
+los paquetes `-debug` y el helper duplicado `paru`.
 
 ---
 
@@ -167,34 +173,43 @@ desktop): `tlp`, `tlp-rdw`, `intel-undervolt`, `powertop`, `acpi_call`
 laptop `tlp`, `cpupower`, `intel-undervolt` (se quitaron de `multi-user.wants`
 y de los targets suspend/hibernate/hybrid).
 
+> `post-install.sh` solo copia `pacman.conf`, `locale.gen` y `vconsole.conf` a
+> `/etc/`; **no** pisa `fstab`, `passwd`, `shadow` ni enlaces de systemd.
+
 ---
 
-## Instalación en una desktop nueva
+## Instalación en 2 etapas
 
-Desde el **ISO live de Arch** (con el repo accesible, p. ej. un USB montado):
+El flujo completo está en [**INSTALL_GUIDE.md**](INSTALL_GUIDE.md). Resumen:
 
+### Etapa 1 — Sistema base con `archinstall`
+Desde el ISO live:
 ```bash
-# como root, dentro del repo
-./install.sh                 # usa el directorio del script
-# o:
-./install.sh /ruta/al/arch-clone
+iwctl            # o cable ethernet
+archinstall      # perfil minimal/desktop sin WM, NetworkManager, pipewire,
+                 # grub, usuario con sudo, timezone America/Argentina/Buenos_Aires
+reboot
 ```
 
-El script es **interactivo y seguro**:
+### Etapa 2 — Clonar el entorno con `post-install.sh`
+Ya booteado el sistema nuevo, **como usuario normal**:
+```bash
+git clone git@github.com:USUARIO/arch-clone.git ~/arch-clone
+bash ~/arch-clone/post-install.sh
+```
 
-1. Lista discos con `lsblk` y **pide escribir el nombre exacto** del disco para
-   confirmar (no particiona sin confirmación explícita).
-2. Particiona **GPT UEFI**: 512 MB EFI (FAT32) + resto ext4.
-3. `pacstrap -K /mnt base base-devel linux linux-firmware` + `pkglist-official.txt`.
-4. `genfstab -U`, zona horaria `America/Argentina/Buenos_Aires`, locales
-   `en_US.UTF-8`/`es_AR.UTF-8`, hostname, GRUB UEFI, NetworkManager.
-5. Crea el usuario (pide contraseña) y lo agrega a `wheel` con `sudo`.
-6. Instala `yay` en chroot y luego `pkglist-aur.txt`.
-7. Copia `dotfiles/` y `etc-custom/` con `chown -R` correcto.
-8. Al final pregunta si hay un `secrets.tar.gz.gpg` para descifrar y restaurar
-   `~/.ssh`, `~/.gnupg` y perfiles.
+`post-install.sh` (idempotente, tolerante a fallos):
+1. `sudo pacman -Syu` + instala `pkglist-official.txt` (en bloque, con fallback
+   1-por-1 y resumen de fallidos).
+2. Backup de archivos existentes en `~/.dotfiles-backup/` + copia de `dotfiles/`.
+3. Copia `pacman.conf`, `locale.gen`, `vconsole.conf` a `/etc/` + `locale-gen`.
+4. Habilita servicios esenciales instalados (NetworkManager, bluetooth, lightdm,
+   systemd-timesyncd, fstrim.timer).
+5. Instala `yay` si falta + `pkglist-aur.txt` uno por uno (resume fallidos).
+6. Pregunta por `secrets-backup.tar.gz.gpg` para restaurar secretos.
 
-> ⚠️ El script **borra el disco destino**. Úsalo solo con el disco correcto.
+> `post-install.sh` **no** particiona ni toca el bootloader; de eso se encarga
+> `archinstall`.
 
 ---
 
@@ -210,7 +225,7 @@ Los secretos **nunca** están en este repo. Se empaquetan y cifran en `~/`:
 Contenido del backup: `~/.ssh`, `~/.gnupg`, `~/.mozilla`, qutebrowser,
 syncthing, obsidian, `pulse/cookie`, `.pki`, `opencode/auth.json`.
 
-Restauración (lo hace `install.sh` o manual):
+Restauración (lo hace `post-install.sh` o manual):
 
 ```bash
 gpg --decrypt ~/secrets-backup.tar.gz.gpg | tar -xz -C ~/
@@ -246,7 +261,10 @@ El `.gitignore` es estricto: ignora `*.gpg`, `*.key`, `*.pem`, `auth.json`,
 - `shadow`, `passwd`, `fstab`, `crypttab`, `NetworkManager/system-connections`.
 - Servicios laptop: `tlp`, `cpupower`, `intel-undervolt`.
 
-**Paquetes:** `tlp`, `tlp-rdw`, `intel-undervolt`, `powertop`, `acpi_call`.
+**Paquetes:** `tlp`, `tlp-rdw`, `intel-undervolt`, `powertop`, `acpi_call`,
+`thermald`, `xf86-video-intel`; `-debug` y helper duplicado `paru`; y lo que
+`archinstall` ya instala (`base`, `base-devel`, `linux`, `linux-firmware`,
+`grub`, `efibootmgr`, `networkmanager`, `sudo`).
 
 ---
 
