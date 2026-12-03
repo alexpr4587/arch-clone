@@ -1,10 +1,5 @@
 catppuccin-cursors-mocha
 catppuccin-gtk-theme-mocha
 eww
-paru
-paru-debug
-polybar-git-debug
 yambar
-yambar-debug
 yay
-yay-debug

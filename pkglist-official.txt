@@ -1,6 +1,4 @@
 alacritty
-base
-base-devel
 blueman
 bluez-utils
 brightnessctl
@@ -9,7 +7,6 @@ cpupower
 dmenu
 dunst
 earlyoom
-efibootmgr
 fastfetch
 feh
 firefox
@@ -34,14 +31,11 @@ libva-intel-driver
 libva-utils
 lightdm
 lightdm-gtk-greeter
-linux
-linux-firmware
 lxappearance
 maim
 nano
 neovim
 network-manager-applet
-networkmanager
 obsidian
 openssh
 pamixer
