@@ -94,7 +94,7 @@ sudo locale-gen || warn "locale-gen falló."
 # 4) Servicios esenciales (solo si el unit está instalado)
 # ---------------------------------------------------------------------------
 log "Habilitando servicios esenciales (si están instalados)..."
-for svc in NetworkManager bluetooth lightdm systemd-timesyncd fstrim.timer; do
+for svc in NetworkManager bluetooth lightdm systemd-timesyncd tailscaled fstrim.timer; do
   if systemctl list-unit-files --type=service --no-legend 2>/dev/null | grep -q "^${svc}\.service" \
      || systemctl list-unit-files --type=timer --no-legend 2>/dev/null | grep -q "^${svc}\.timer"; then
     if sudo systemctl enable "$svc" 2>/dev/null; then
@@ -104,6 +104,35 @@ for svc in NetworkManager bluetooth lightdm systemd-timesyncd fstrim.timer; do
     fi
   else
     warn "No instalado, se omite: $svc"
+  fi
+done
+
+# Syncthing a nivel de usuario (si está instalado)
+if systemctl --user list-unit-files --no-legend 2>/dev/null | grep -q '^syncthing\.service'; then
+  systemctl --user enable syncthing 2>/dev/null && ok "Habilitado (usuario): syncthing" \
+    || warn "No se pudo habilitar syncthing de usuario."
+fi
+
+# ---------------------------------------------------------------------------
+# 4b) Rendimiento: governor performance + deshabilitar daemons de laptop
+# ---------------------------------------------------------------------------
+log "Aplicando governor 'performance'..."
+if command -v cpupower >/dev/null; then
+  sudo cpupower frequency-set -g performance >/dev/null 2>&1 \
+    && ok "cpupower: governor performance" \
+    || warn "cpupower no pudo fijar performance (¿CPU sin cpufreq?)."
+else
+  for f in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+    [[ -w "$f" ]] && echo performance | sudo tee "$f" >/dev/null 2>&1 || true
+  done
+  ok "governor performance (sysfs)."
+fi
+
+log "Deshabilitando daemons de ahorro de energía (laptop)..."
+for svc in tlp auto-cpufreq thermald; do
+  if systemctl list-unit-files --no-legend 2>/dev/null | grep -q "^${svc}\.service"; then
+    sudo systemctl disable --now "$svc" 2>/dev/null \
+      && ok "Deshabilitado: $svc" || warn "No se pudo deshabilitar: $svc"
   fi
 done
 

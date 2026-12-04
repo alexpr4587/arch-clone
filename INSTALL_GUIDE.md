@@ -44,19 +44,24 @@ Elegí exactamente estas opciones (navegá con Tab/Enter, confirmá al final):
 | **Bootloader** | `Grub` |
 | **Unified kernel images** | `No` |
 | **Kernels** | `linux` (y `linux-lts` si lo querés como respaldo) |
-| **Graphics drivers** | `No` / omitir (los drivers de GPU se instalan en la desktop con OpenCode) |
+| **Graphics drivers** | `NVIDIA (proprietary)` para la GTX 1080 (o `No` y hacelo en la Etapa 4) |
 | **Audio** | `pipewire` |
 | **Network configuration** | `NetworkManager` |
 | **Timezone** | `America/Argentina/Buenos_Aires` |
 | **Locale** | `en_US.UTF-8` (+ `es_AR.UTF-8` si querés) |
 | **Root password** | definí una |
 | **User account** | creá tu usuario, **con `sudo`** (rol `wheel`) |
-| **Profile** | `minimal` (o `desktop` **sin** WM; NO elijas un WM que no sea i3) |
+| **Profile** | `minimal` (NO elijas un WM; i3 lo instala `post-install.sh`) |
 | **Swap** | `Enable zram` o `None` (a gusto) |
 | **Additional packages** | dejalo vacío (los instala `post-install.sh`) |
 
 Confirmá con `Install` y esperá a que termine. Al finalizar, `archinstall`
 te deja la opción de **`chroot`** (no hace falta) y de **reiniciar**.
+
+> **Dual-boot con Windows:** `archinstall` no toca `/boot` ni la EFI de Windows
+> más allá de agregar GRUB. No edites `/etc/fstab` ni `/etc/default/grub` a mano
+> después; si GRUB no lista Windows, corré `sudo grub-mkconfig -o /boot/grub/grub.cfg`
+> (necesita `os-prober` habilitado en `/etc/default/grub`).
 
 ### 1.4 Reiniciar
 ```bash
@@ -84,23 +89,27 @@ El script, en orden:
 2. Backup de archivos existentes en `~/.dotfiles-backup/` y copia de `dotfiles/`.
 3. Copia `pacman.conf`, `locale.gen`, `vconsole.conf` a `/etc/` + `locale-gen`
    (sin tocar `fstab`, `passwd`, `shadow` ni systemd).
-4. Habilita servicios esenciales instalados (NetworkManager, bluetooth, lightdm,
-   systemd-timesyncd, fstrim.timer).
-5. Instala `yay` si falta + `pkglist-aur.txt` uno por uno (resume fallidos).
-6. Pregunta por `secrets-backup.tar.gz.gpg` para restaurar secretos.
+4. Habilita servicios ligeros instalados (NetworkManager, bluetooth, lightdm,
+   systemd-timesyncd, tailscaled, fstrim.timer) + `syncthing` de usuario.
+5. Governor de CPU a `performance` y deshabilita daemons de laptop
+   (`tlp`, `auto-cpufreq`, `thermald`).
+6. Instala `yay` si falta + `pkglist-aur.txt` uno por uno (resume fallidos).
+7. Pregunta por `secrets-backup.tar.gz.gpg` para restaurar secretos.
 
 Al final imprime un resumen de paquetes que fallaron (si hubo).
 
 ### 2.3 Verificar
 ```bash
-# Sesión gráfica
-loginctl show-session $XDG_SESSION_TYPE   # o: echo $XDG_SESSION_TYPE
-# Debería levantar i3 + eww. Si no:
+# Sesión gráfica (i3 + eww)
+echo $XDG_SESSION_TYPE
 i3-msg -t get_tree | head
+pgrep -a eww
 
 # Servicios
 systemctl status NetworkManager --no-pager
-systemctl status bluetooth --no-pager
+systemctl status lightdm --no-pager
+tailscale status
+nvidia-smi
 ```
 
 ---
@@ -132,21 +141,32 @@ i3-msg reload
 
 ---
 
-## Etapa 4 — Drivers de GPU / hardware (con OpenCode en la desktop)
+## Etapa 4 — NVIDIA GTX 1080 y rendimiento
 
-Los drivers específicos **no** están en las listas (se omitieron a propósito).
-Una vez booteada la desktop, usá **OpenCode** para detectar e instalar lo que
-corresponda:
+Los drivers NVIDIA **no** están en las listas (se eligen en `archinstall` o acá).
+En la desktop con GTX 1080:
 
 ```bash
-# Detectar hardware
-lspci -nn | grep -Ei 'vga|3d|display|wifi|ethernet|audio'
-# Ejemplos (según lo que muestre lspci):
-#   NVIDIA:  sudo pacman -S nvidia nvidia-utils
-#   AMD:     sudo pacman -S mesa vulkan-radeon libva-mesa-driver
-#   Intel:   sudo pacman -S mesa vulkan-intel intel-media-driver
-#   WiFi:    sudo pacman -S <driver> (ipw2200, broadcom-wl, rtw88, etc.)
+# Instalar driver propietario + utilidades
+sudo pacman -S --needed nvidia nvidia-utils nvidia-settings
+
+# Verificar
+nvidia-smi
+
+# Asegurar modeset (si archinstall no lo agregó):
+#   kernel param: nvidia_drm.modeset=1  (en /etc/default/grub, si hace falta)
+#   sudo grub-mkconfig -o /boot/grub/grub.cfg
+
+# Persistencia (opcional, evita micro-lag al abrir apps):
+sudo systemctl enable --now nvidia-persistenced
 ```
+
+Si `archinstall` ya instaló `nvidia`, estos comandos solo verifican/completan.
+No edites `/etc/fstab` ni `/boot` a mano (dual-boot con Windows).
+
+> Hardware distinto (otra desktop): usá OpenCode para detectar con
+> `lspci -nn | grep -Ei 'vga|3d|wifi|ethernet'` e instalar el driver correcto
+> (AMD: `mesa vulkan-radeon`; Intel: `mesa vulkan-intel`).
 
 ---
 
