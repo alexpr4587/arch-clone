@@ -21,6 +21,7 @@ barra **eww**, gestor de ventanas **i3**, y un flujo de clonado en **2 etapas**
 - [Configs del sistema (`etc-custom`)](#configs-del-sistema-etc-custom)
 - [Instalación en 2 etapas](#instalación-en-2-etapas)
 - [Setup desktop (desde cero)](SETUP_DESKTOP.md)
+- [Paso a paso desktop (comandos)](PASO_A_PASO_DESKTOP.md)
 - [Secretos (fuera del repo)](#secretos-fuera-del-repo)
 - [Git / push](#git--push)
 - [Qué se excluyó y por qué](#qué-se-excluyó-y-por-qué)
