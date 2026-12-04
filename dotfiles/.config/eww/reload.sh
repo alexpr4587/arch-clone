@@ -31,7 +31,7 @@ WINDOWS=(bar)
 
 # Known deflisten backends. Matched on the full script path so we never
 # `pkill eww` (that would race with the daemon we are about to start).
-SCRIPTS=(ws.sh title.sh battery.sh volume.sh mic.sh bluetooth.sh network.sh)
+SCRIPTS=(ws.sh title.sh volume.sh mic.sh bluetooth.sh network.sh)
 
 log() { printf '[eww-reload] %s\n' "$*"; }
 

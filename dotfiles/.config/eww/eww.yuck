@@ -43,7 +43,6 @@
 
 ;; --- Tray stats (event-driven where possible) ---
 (deflisten title_text   :initial "" "~/.config/eww/scripts/title.sh")
-(deflisten battery_html :initial "" "~/.config/eww/scripts/battery.sh")
 (deflisten volume_html  :initial "" "~/.config/eww/scripts/volume.sh")
 (deflisten mic_html     :initial "" "~/.config/eww/scripts/mic.sh")
 (deflisten bt_html     :initial "" "~/.config/eww/scripts/bluetooth.sh")
@@ -51,10 +50,6 @@
 ;; --- Polled ---
 (defpoll clock        :interval "1s"  "date '+%b %d · %H:%M'")
 (defpoll network_html :interval "15s" "~/.config/eww/scripts/network.sh")
-;; Hover text for the battery chip. Kept separate from `battery_html` because
-;; that one is event-driven (it only refires on a state/percentage change) while
-;; the remaining time shrinks continuously.
-(defpoll battery_tip  :interval "60s" "~/.config/eww/scripts/battery-time.sh")
 
 ;; ============================================================================
 ;; Window
@@ -93,13 +88,7 @@
 
     (box :class "pill sysinfo-pill" :halign "end" :valign "center"
       :space-evenly false :spacing 0
-      ;; Hover target for the remaining-time tooltip. It wraps the whole chip
-      ;; (icon + percentage), so the tooltip fires anywhere over the battery
-      ;; reading. `tooltip` is a shared prop on every eww widget, so the extra
-      ;; box is enough -- no button and no GTK focus/hover chrome needed.
-      (box :class "batt" :tooltip battery_tip
-        (literal :content battery_html))
-      (label :class "sep" :text "│")
+      ;; (batería removida: desktop sin batería)
       ;; `literal` has no :onclick, so the two stats that used to be backed by
       ;; nm-applet / blueman-applet are wrapped in real buttons. Left click
       ;; opens the full manager on demand instead of keeping an applet resident.

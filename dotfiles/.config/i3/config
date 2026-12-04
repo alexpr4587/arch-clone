@@ -133,8 +133,9 @@ bindsym XF86MonAudioDown exec playerctl previous
 bindsym XF86AudioPlay exec playerctl play-pause
 
 # --- Brightness ---
-bindsym XF86MonBrightnessUp exec $HOME/.config/i3/scripts/brightness.sh up
-bindsym XF86MonBrightnessDown exec $HOME/.config/i3/scripts/brightness.sh down
+# (removido: no aplica a desktop sin backlight de laptop)
+# bindsym XF86MonBrightnessUp exec $HOME/.config/i3/scripts/brightness.sh up
+# bindsym XF86MonBrightnessDown exec $HOME/.config/i3/scripts/brightness.sh down
 
 # --- Screenshots ---
 bindsym Print exec maim ~/Pictures/screenshots/$(date +%Y%m%d-%H%M%S).png
@@ -182,13 +183,11 @@ exec --no-startup-id dunst
 # reachable on demand:
 #   $mod+click on the net icon  -> nm-connection-editor
 #   $mod+click on the bt  icon  -> blueman-manager
-exec --no-startup-id tlp start
 exec --no-startup-id syncthing --no-browser
 exec --no-startup-id tailscaled
 exec --no-startup-id greenclip daemon
-exec --no-startup-id auto-cpufreq --monitor
+# (removido de laptop: tlp, auto-cpufreq, xinput touchpad)
 exec --no-startup-id setxkbmap latam
-exec --no-startup-id xinput set-prop "Synaptics TM3145-005" "libinput Natural Scrolling Enabled" 1
 
 # --- Window rules ---
 for_window [class="^.*"] border pixel 1

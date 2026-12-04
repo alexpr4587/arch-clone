@@ -90,7 +90,7 @@ fuente **JetBrainsMono Nerd Font**.
 | Componente | Rol | Detalle |
 |---|---|---|
 | **i3** | WM | gaps 8px, bordes pixel 1, 10 workspaces con iconos, `$mod = Mod4`. |
-| **eww** | Barra | Una ventana de 34px con 4 “pills”: workspaces · título+reloj · sysinfo (batería/red/Bluetooth/volumen/mic). Scripts event-driven (`i3-msg subscribe`, `pactl subscribe`, `dbus-monitor`, `upower`). |
+| **eww** | Barra | Una ventana de 34px con 4 “pills”: workspaces · título+reloj · sysinfo (red/Bluetooth/volumen/mic). Scripts event-driven (`i3-msg subscribe`, `pactl subscribe`, `dbus-monitor`). Sin chip de batería (desktop). |
 | **picom** | Compositor | GLX, vsync, blur `dual_kawase`, sombras, esquinas redondeadas, opacidad por clase. |
 | **dunst** | Notificaciones | Tema Mocha, esquinas 10, urgencias low/normal/critical. |
 | **rofi** | Launcher | `drun`/`run`, iconos, tema Mocha, clipboard vía greenclip. |
@@ -270,14 +270,15 @@ El `.gitignore` es estricto: ignora `*.gpg`, `*.key`, `*.pem`, `auth.json`,
 
 ## Notas para desktop (sin laptop)
 
-Los configs traen algunas referencias de laptop que **no afectan** la instalación
-(los paquetes no se instalan), pero conviene ajustar en la desktop:
+Las configs del repo ya vienen **limpias de laptop**: se quitaron de
+`dotfiles/.config/i3/config` los bindings de brillo (`brightnessctl`), y los
+`exec` de `tlp`, `auto-cpufreq` y la regla `xinput` del touchpad; se eliminaron
+`i3/scripts/brightness.sh`, `eww/scripts/battery*.sh`, `syncthing-power.sh` y su
+servicio; y se sacó el chip de batería de la barra eww.
 
-- En `dotfiles/.config/i3/config`: quitar/comentar `exec ... tlp start`,
-  `auto-cpufreq --monitor`, la regla `xinput ... Natural Scrolling` (touchpad),
-  y `betterlockscreen` si no se usa.
-- El chip de **batería** de la barra eww mostrará “no bat” en desktop (es normal).
-- `XF86MonBrightness*` no hará nada si no hay backlight.
+- El governor de CPU se deja en `performance` (no se instala `tlp`/`auto-cpufreq`).
+- `XF86MonBrightness*` no hace nada si no hay backlight (es lo esperado).
+- Los drivers de GPU se instalan aparte en la desktop según `lspci`.
 
 ---
 
