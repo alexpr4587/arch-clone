@@ -1,9 +1,7 @@
 alacritty
 blueman
 bluez-utils
-brightnessctl
 btop
-cpupower
 dmenu
 dunst
 earlyoom
@@ -61,7 +59,6 @@ ttf-cascadia-code-nerd
 ttf-jetbrains-mono-nerd
 tumbler
 unzip
-upower
 vim
 vulkan-intel
 vulkan-nouveau

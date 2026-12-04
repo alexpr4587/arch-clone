@@ -20,6 +20,7 @@ barra **eww**, gestor de ventanas **i3**, y un flujo de clonado en **2 etapas**
 - [Paquetes](#paquetes)
 - [Configs del sistema (`etc-custom`)](#configs-del-sistema-etc-custom)
 - [Instalación en 2 etapas](#instalación-en-2-etapas)
+- [Setup desktop (desde cero)](SETUP_DESKTOP.md)
 - [Secretos (fuera del repo)](#secretos-fuera-del-repo)
 - [Git / push](#git--push)
 - [Qué se excluyó y por qué](#qué-se-excluyó-y-por-qué)
@@ -65,8 +66,9 @@ Detalle de la barra **eww** (workspaces · título · reloj · sysinfo):
 arch-clone/
 ├── README.md
 ├── INSTALL_GUIDE.md           # guía paso a paso (ISO → archinstall → post-install)
+├── SETUP_DESKTOP.md           # guía para desktop con i3 ya instalado (desde cero)
 ├── post-install.sh            # clonado del entorno (usuario normal, idempotente)
-├── pkglist-official.txt       # 90 paquetes de repos oficiales
+├── pkglist-official.txt       # 87 paquetes de repos oficiales
 ├── pkglist-aur.txt            # 5 paquetes de AUR (yay + rice)
 ├── screenshots/
 │   ├── desktop.png
@@ -210,6 +212,9 @@ bash ~/arch-clone/post-install.sh
 
 > `post-install.sh` **no** particiona ni toca el bootloader; de eso se encarga
 > `archinstall`.
+>
+> Si la desktop **ya tiene i3 y el dual-boot** listo, seguí
+> [**SETUP_DESKTOP.md**](SETUP_DESKTOP.md) (un solo comando).
 
 ---
 
